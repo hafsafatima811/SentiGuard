@@ -1,22 +1,25 @@
-# 💬 Comments Toxicity Detection
+# 💬 SentiGuard — Comment Sentiment & Toxicity Detection
 
-A machine learning project that detects toxic comments using NLP techniques and deep learning. Built with TensorFlow/Keras and served via a Gradio web interface.
+A web-based application that detects positive, negative, and mixed sentiment in comments using NLP techniques. Built with Flask, Detoxify, and TextBlob.
 
 ---
 
 ## 📌 Overview
 
-This project classifies user-generated comments into toxic categories using natural language processing. It leverages pre-trained GloVe embeddings and a deep learning model to identify harmful content in online discussions.
+SentiGuard classifies user-generated comments into positive or negative categories using natural language processing. It uses the Detoxify model for toxicity detection and TextBlob for positive sentiment analysis. Mixed comments containing both positive and negative parts are handled intelligently by splitting sentences on connector words like but, however, although, yet, and nevertheless.
 
 ---
 
 ## 🚀 Features
 
-- Detects toxic, abusive, or harmful comments
-- NLP preprocessing with NLTK, spaCy, and TextBlob
-- Deep learning model using TensorFlow & Keras
-- Interactive web UI powered by Gradio
-- Supports batch predictions via pandas DataFrames
+- Detects **positive comments** — Praising, Supportive, Constructive, Neutral
+- Detects **negative/toxic comments** — Toxic, Severe Toxic, Insult, Threat, Obscene, Identity Hate
+- Handles **mixed comments** — shows both positive and negative sections side by side
+- Real-time percentage scores for each category
+- Interactive web UI powered by Flask
+- Color coded results — green for positive, red for negative
+- Smart sentence splitting for mixed comment detection
+- Pre-trained models — no model training required
 
 ---
 
@@ -24,75 +27,134 @@ This project classifies user-generated comments into toxic categories using natu
 
 | Library | Purpose |
 |---|---|
-| TensorFlow / Keras | Deep learning model |
-| Gradio | Web interface |
-| NLTK / spaCy / TextBlob | NLP preprocessing |
-| scikit-learn | Evaluation metrics |
-| pandas / numpy | Data handling |
-| matplotlib | Visualization |
+| Flask | Web framework |
+| Detoxify | BERT-based toxicity detection model |
+| TextBlob | Positive sentiment analysis |
+| NLTK | NLP preprocessing |
+| Python 3.7+ | Core programming language |
+| HTML5 / CSS3 | Frontend UI |
+| Jinja2 | Flask templating engine |
 
 ---
 
 ## ⚙️ Installation
 
-### 1. Clone the repository
-
+### 1. Go to your project folder
 ```bash
-git clone https://github.com/baishalidutta/Comments-Toxicity-Detection.git
-cd Comments-Toxicity-Detection
+cd your-project-folder
 ```
 
-### 2. Create a virtual environment (recommended)
-
+### 2. Install dependencies
 ```bash
-python -m venv venv
-source venv/bin/activate        # Mac/Linux
-venv\Scripts\activate           # Windows
+pip install flask detoxify textblob
 ```
 
-### 3. Install dependencies
-
+### 3. Download TextBlob corpora
 ```bash
-pip install -r requirements.txt
-```
-
-### 4. Download NLP models
-
-```bash
-python -m nltk.downloader all
-python -m spacy download en_core_web_sm
+python -m textblob.download_corpora
 ```
 
 ---
 
 ## 📁 Project Structure
-
-```
-Comments-Toxicity-Detection/
+SentiGuard/
 │
-├── src/
-│   └── templates/          # Jinja2 templates for UI
-├── data/                   # Dataset CSV files (not tracked by git)
-├── model/
-│   └── glove/              # GloVe embeddings (not tracked by git)
+├── Comments-Toxicity-Detection/
+│   ├── source/
+│   │   ├── config.py
+│   │   ├── data_cleaning.py
+│   │   ├── data_preprocessing.py
+│   │   ├── model_evaluation.py
+│   │   └── model_training.py
+│   ├── model/
+│   │   ├── comments_toxicity.h5
+│   │   └── tokenizer.pickle
+│   ├── notebook/
+│   │   ├── EDA.ipynb
+│   │   └── comments_toxicity_detection.ipynb
+│   ├── plots/
+│   │   ├── accuracy.jpeg
+│   │   └── loss.jpeg
+│   └── webapp/
+│       └── web_app.py
 │
-├── requirements.txt        # Python dependencies
-├── .gitignore              # Files excluded from git
-├── LICENSE                 # Apache 2.0 License
-├── CODE_OF_CONDUCT.md      # Community guidelines
-├── CONTRIBUTING.md         # Contribution guide
-└── README.md               # This file
-```
-
+├── requirements.txt
+├── .gitignore
+├── LICENSE
+├── CODE_OF_CONDUCT.md
+├── CONTRIBUTING.md
+└── README.md
 ---
 
 ## 🧪 Usage
-
 ```bash
-python src/app.py
+python web_app.py
 ```
 
-Then open your browser and go to the Gradio local URL shown in the terminal (usually `http://localhost:7860`).
+Then open your browser and go to: http://localhost:5000
+
+---
+
+## 🎯 How It Works
+
+**Step 1 — User enters a comment**
+The user types any comment in the text box and clicks Analyze.
+
+**Step 2 — Two models run simultaneously**
+- Detoxify model analyzes the comment for toxic content and returns probability scores for 6 toxic categories
+- TextBlob analyzes the comment for positive sentiment and returns a polarity score
+
+**Step 3 — Sentence splitting for mixed comments**
+The comment is split on connector words like but, however, although, yet, though, and nevertheless. Each part is checked independently for positive or negative sentiment.
+
+**Step 4 — Decision logic**
+- Positive comment → Shows only green section
+- Negative comment → Shows only red section
+- Mixed comment → Shows both sections side by side
+
+**Step 5 — Results displayed**
+Color coded percentage bars show the score for each category clearly and visually.
+
+---
+
+## 📊 Categories Detected
+
+### ✅ Positive Categories (Green)
+| Category | Description |
+|---|---|
+| Praising | Compliments or admires someone or something |
+| Supportive | Encourages or shows empathy |
+| Constructive | Offers helpful feedback or suggestions |
+| Neutral | No strong emotional charge |
+
+### ❌ Negative Categories (Red)
+| Category | Description |
+|---|---|
+| Toxicity | General harmful or rude language |
+| Severe Toxicity | Extremely harmful language |
+| Insult | Direct personal attacks or derogatory language |
+| Threat | Language implying physical or emotional harm |
+| Obscene | Vulgar or sexually explicit language |
+| Identity Hate | Language targeting race, religion, gender, or ethnicity |
+
+---
+
+## 💬 Example Comments
+
+### ✅ Positive
+- You are doing an amazing job, keep it up!
+- Thank you so much, this really helped me!
+- Great work, I am really proud of you!
+
+### ❌ Negative
+- You are so stupid and worthless, I hate you!
+- I will hurt you if you do not stop!
+- You are a complete loser, just shut up!
+
+### 🔀 Mixed
+- I like your work but you are really annoying!
+- Great job today however I hate you as a person!
+- Amazing content although the author is a complete idiot!
 
 ---
 
@@ -105,6 +167,14 @@ Contributions are welcome! Please read [CONTRIBUTING.md](CONTRIBUTING.md) before
 ## 📜 License
 
 This project is licensed under the [Apache License 2.0](LICENSE).
+
+---
+
+## 👩‍💻 Author
+
+**Hafsa Fatima**
+- GitHub: [@hafsafatima811](https://github.com/hafsafatima811)
+- Email: hafsafatima811@gmail.com
 
 ---
 
